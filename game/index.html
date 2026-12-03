@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drift Chain: a word chain game where the rule drifts</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<p id="status" role="status" aria-live="polite"></p>
+
+<main id="app">
+  <section id="screen-title" class="screen">
+    <h1 class="game-title">DRIFT&nbsp;CHAIN</h1>
+    <p class="tagline">Chain words. The rule drifts. Twenty links to win.</p>
+
+    <div class="howto">
+      <div class="howto-col">
+        <h2>The chain</h2>
+        <p>Every word you play must <b>start with the last letter</b> of the word before it. The game opens the chain; you keep it alive.</p>
+        <p class="example"><span class="pill pill-open">APPLE</span><span class="chain-arrow">→</span><span class="pill">ELEPHANT</span><span class="chain-arrow">→</span><span class="pill">TENNIS</span></p>
+        <p>Words need at least 3 letters, must be in the word list, and each word counts once.</p>
+      </div>
+      <div class="howto-col">
+        <h2>The drift</h2>
+        <p>Every <b>4 words</b> a new rule drifts in and every word must obey it too:</p>
+        <ul>
+          <li><b>No letter E</b> anywhere</li>
+          <li><b>Double letter</b>, like the LL in BELL</li>
+          <li><b>At least 7 letters</b>, or at most 4</li>
+          <li><b>No repeated letters</b>, must contain U, and more</li>
+        </ul>
+        <p>The drift never strands you: it only lands on rules that still leave playable words for your letter.</p>
+      </div>
+      <div class="howto-col">
+        <h2>Clock, hearts, score</h2>
+        <p>You have <b>15 seconds per word</b>. Let the clock run out and a heart falls; lose all <b>3 hearts</b> and the chain breaks. Link <b>20 words</b> to complete the chain.</p>
+        <p>Longer words, fast answers and rule-obeying words score more. Streaks multiply your points up to <b>x3</b>. A refusal always says exactly why, and costs 2 seconds.</p>
+        <p><b>Hint</b> (-30) shows a word that fits. <b>Skip</b> (-25) jumps the chain to a fresh letter. If no word fits your letter and rule, Hint says so and Skip is free.</p>
+      </div>
+    </div>
+
+    <p class="controls"><b>Controls:</b> type with your keyboard or click the on-screen keys · <b>Enter</b> plays the word · <b>Backspace</b> deletes · <b>Esc</b> clears · <b>Alt+M</b> mutes (plain M types during play) · <b>R</b> restarts from the end screen</p>
+
+    <button id="btn-start" class="big-btn" type="button">Start the chain</button>
+    <p id="best-line" class="best-line"></p>
+  </section>
+
+  <section id="screen-play" class="screen" hidden>
+    <div class="hud">
+      <div class="hud-box"><span class="hud-label">Score</span><span id="hud-score" class="hud-value">0</span></div>
+      <div class="hud-box"><span class="hud-label">Streak</span><span id="hud-streak" class="hud-value">Streak 0 · x1</span></div>
+      <div class="hud-box"><span class="hud-label">Chain</span><span id="hud-chain" class="hud-value">0 of 20 words</span></div>
+      <div class="hud-box"><span class="hud-label">Hearts</span><span id="hud-hearts" class="hud-value hearts">♥♥♥</span></div>
+      <div class="hud-actions">
+        <button id="btn-restart" class="small-btn" type="button">Restart</button>
+        <button id="btn-mute" class="small-btn" type="button">Sound: on</button>
+      </div>
+    </div>
+
+    <div class="timer-row">
+      <div class="timer-track"><div id="timer-bar" class="timer-fill"></div></div>
+      <span id="timer-text" class="timer-text">15s</span>
+    </div>
+
+    <div id="drift-banner" class="drift-banner" hidden>
+      <span class="banner-title">THE RULE DRIFTS!</span>
+      <span id="banner-rule" class="banner-rule"></span>
+    </div>
+
+    <div class="play-top">
+      <div class="need-box">
+        <span class="need-label">Next word starts with</span>
+        <span id="need-letter" class="need-letter">E</span>
+        <span class="need-sub">after <b id="need-word">APPLE</b></span>
+      </div>
+
+      <div id="rule-card" class="rule-card">
+        <span class="rule-kicker">Drift rule</span>
+        <span id="rule-label" class="rule-label">Free chain</span>
+        <span id="rule-detail" class="rule-detail">Any listed word that starts with the chain letter.</span>
+        <span class="rule-drift-row"><span id="rule-pips" class="rule-pips"></span><span class="rule-drift-text">words until the rule drifts</span></span>
+      </div>
+
+      <div class="side-actions">
+        <button id="btn-hint" class="action-btn" type="button">Hint <span class="cost">-30</span></button>
+        <button id="btn-skip" class="action-btn" type="button">Skip letter <span class="cost">-25</span></button>
+      </div>
+    </div>
+
+    <div id="chain-ribbon" class="chain-ribbon" aria-label="Recent chain words"></div>
+
+    <div class="input-zone">
+      <div id="gain-pop" class="gain-pop" aria-hidden="true"></div>
+      <div id="typed-tiles" class="typed-tiles" aria-label="Word being typed"></div>
+      <div class="input-actions">
+        <button id="btn-submit" class="big-btn submit-btn" type="button">Play word ⏎</button>
+        <button id="btn-clear" class="small-btn" type="button">Clear</button>
+      </div>
+      <p id="feedback" class="feedback feedback-info"></p>
+    </div>
+
+    <div id="keyboard" class="keyboard" aria-label="On-screen keyboard"></div>
+  </section>
+
+  <section id="screen-end" class="screen" hidden>
+    <h1 id="end-title" class="end-title">Chain Complete!</h1>
+    <p id="end-sub" class="tagline"></p>
+    <div class="end-stats">
+      <div class="hud-box"><span class="hud-label">Score</span><span id="end-score" class="hud-value">0</span></div>
+      <div class="hud-box"><span class="hud-label">Words linked</span><span id="end-words" class="hud-value">0 / 20</span></div>
+      <div class="hud-box"><span class="hud-label">Best streak</span><span id="end-streak" class="hud-value">0</span></div>
+      <div class="hud-box"><span class="hud-label">Time</span><span id="end-time" class="hud-value">0:00</span></div>
+    </div>
+    <h2 class="end-chain-title">Your chain</h2>
+    <div id="end-chain" class="end-chain"></div>
+    <p id="end-missed" class="end-missed" hidden></p>
+    <p id="end-drifts" class="end-drifts" hidden></p>
+    <div class="end-actions">
+      <button id="btn-again" class="big-btn" type="button">Play again (R)</button>
+      <button id="btn-title" class="small-btn" type="button">Back to title</button>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
